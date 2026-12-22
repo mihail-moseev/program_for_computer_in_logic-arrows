@@ -77,6 +77,7 @@ display_b db
 0b00000000, 0b00000100,
 0b00000000, 0b00000100,
 0b00000000, 0b00001110
+.bank ASK
 ;BANK ASK содержит опрос пользователя
 ;BANK RANDOM содержит генерацию мин
 ;BANK ASK
@@ -134,6 +135,7 @@ add a, b
 st a, cursor ;сохраняем курсор
 ask_jmp:
   jmp random ;заменяемый адрес перехода
+RANDOM equ ASK
 ;BANK RANDOM
 random:
   ldi b, 1 ;чтобы мина изначально не попала на ввод пользователя, временно сохраняем туда мину
@@ -177,8 +179,8 @@ check_mine_jmp:
   ldi c, 2 ;переход на проверку столкновения с миной
   ldi d, check_mine
   jmp set_bank
-void2 db 0, 0, 0
 ;BANK CENTER - содержит обработку центральных клеток на поле
+.bank CENTER
 check_mine:
   ld b, a ;читаем клетку, которую указал пользователь
   dec b ;если попали на мину, переходим к концу игры
@@ -278,7 +280,7 @@ vertical_side_right_jmp:
   ldi a, 4 ;переход на подсчёт для правой клетки
   ldi b, vertical_side_right
   jmp set_bank2
-void3 db 0, 0, 0, 0, 0, 0, 0
+.bank HORIZONTAL
 ;BANK HORIZONTAL - содержит обработку горизонтальных сторон поля
 ;BANK CORNER UP - содержит обработку верхних углов поля
 ;BANK HORIZONTAL
@@ -344,6 +346,7 @@ next14:
   jnz end_counter2
   inc a
   jmp end_counter2 ;переход к выводу поля
+CORNER_UP equ HORIZONTAL
 ;BANK CORNER UP
 ;подсчёт для верхней левой клетки
 corner_up_left:
@@ -389,7 +392,7 @@ corner_down_right_jmp: ;переход на подсчёт для нижней �
   ldi a, 4
   ldi b, corner_down_right
   jmp set_bank2
-void4 db 0, 0, 0, 0, 0, 0, 0, 0
+.bank VERTICAL
 ;BANK VERTICAL - содержит обработку вертикальных сторон поля
 ;BANK CORNER DOWN - содержит обработку нижних углов поля
 ;BANK GAME OVER - меняет поле на поражение
@@ -445,6 +448,7 @@ next24:
   jnz end_counter3
   inc a
   jmp end_counter3 ;переход к отрисовке поля
+CORNER_DOWN equ VERTICAL
 ;BANK CORNER DOWN
 ;подсчёт для нижней левой клетки
 corner_down_left:
@@ -481,6 +485,7 @@ end_counter3: ;переход к отрисовке поля
   ldi c, 5
   ldi d, show_counter
   jmp set_bank
+GAME_OVER equ VERTICAL
 ;BANK GAME OVER
 game_over: ;поражение
   ldi a, end ;меняем адрес перехода после отрисовки поля
@@ -504,7 +509,7 @@ game_over: ;поражение
   ldi c, 5
   ldi d, draw_field
   jmp set_bank
-void5 db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+.bank WIN
 ;BANK WIN - меняет поле на победу
 ;BANK DRAW - выводит поле в терминал
 ;BANK WIN
@@ -529,6 +534,7 @@ check_win:
   st a, emoji
   ldi a, " " ;убираем enter
   st a, enter
+DRAW equ WIN
 ;BANK DRAW
 draw_field:
   ldi c, field ;адрес поля
