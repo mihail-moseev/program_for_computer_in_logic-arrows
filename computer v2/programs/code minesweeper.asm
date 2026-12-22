@@ -176,7 +176,7 @@ st b, ask_jmp + 1
 ldi b, wait_in ;сохраняем адрес перехода после вывода поля
 st b, adress_end
 check_mine_jmp:
-  ldi c, 2 ;переход на проверку столкновения с миной
+  ldi c, CENTER ;переход на проверку столкновения с миной
   ldi d, check_mine
   jmp set_bank
 ;BANK CENTER - содержит обработку центральных клеток на поле
@@ -261,23 +261,23 @@ next7:
   jnz end_counter
   inc a
 end_counter:
-  ldi c, 5 ;переход на вывод поля
+  ldi c, WIN ;переход на вывод поля
   ldi d, show_counter
   jmp set_bank
 horizontal_side_up_jmp:
-  ldi a, 3 ;переход на подсчёт для верхней клетки
+  ldi a, HORIZONTAL ;переход на подсчёт для верхней клетки
   ldi b, horizontal_side_up
   jmp set_bank2
 horizontal_side_down_jmp:
-  ldi a, 3 ;переход на подсчёт для нижней клетки
+  ldi a, HORIZONTAL ;переход на подсчёт для нижней клетки
   ldi b, horizontal_side_down
   jmp set_bank2
 vertical_side_left_jmp:
-  ldi a, 4 ;переход на подсчёт для левой клетки
+  ldi a, VERTICAL ;переход на подсчёт для левой клетки
   ldi b, vertical_side_left
   jmp set_bank2
 vertical_side_right_jmp:
-  ldi a, 4 ;переход на подсчёт для правой клетки
+  ldi a, VERTICAL ;переход на подсчёт для правой клетки
   ldi b, vertical_side_right
   jmp set_bank2
 .bank HORIZONTAL
@@ -381,15 +381,15 @@ next32:
   inc a
   jmp end_counter2
 end_counter2: ;переход к отрисовке поля
-  ldi c, 5
+  ldi c, WIN
   ldi d, show_counter
   jmp set_bank
 corner_down_left_jmp: ;переход на подсчёт для нижней левой клетки
-  ldi a, 4
+  ldi a, CORNER_DOWN
   ldi b, corner_down_left
   jmp set_bank2
 corner_down_right_jmp: ;переход на подсчёт для нижней правой клетки
-  ldi a, 4
+  ldi a, CORNER_DOWN
   ldi b, corner_down_right
   jmp set_bank2
 .bank VERTICAL
@@ -482,7 +482,7 @@ next42:
   jnz end_counter3
   inc a
 end_counter3: ;переход к отрисовке поля
-  ldi c, 5
+  ldi c, WIN
   ldi d, show_counter
   jmp set_bank
 GAME_OVER equ VERTICAL
@@ -506,7 +506,7 @@ game_over: ;поражение
       inc c
       jns b
   ;переход к отрисовке поля
-  ldi c, 5
+  ldi c, DRAW
   ldi d, draw_field
   jmp set_bank
 .bank WIN
@@ -621,6 +621,7 @@ lose db ;смайлик поражения
 0b00100000,
 0b01000100,
 0b00000000
+
 
 
 
