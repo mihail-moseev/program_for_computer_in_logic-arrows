@@ -1,7 +1,7 @@
 NOT_A equ 0x80 ;код команды not a
 TRUE equ 0xff ;TRUE — все биты установлены
 FALSE equ 0x00 ;FALSE — все биты сброшены
-ldi c, 4 ;переходим к выводу названия игры в терминал
+ldi c, TITLE ;переходим к выводу названия игры в терминал
 ldi d, start
 set_bank: ;переключение банка памяти
   st c, bank
@@ -87,6 +87,7 @@ display_b db
 0b00111100, 0b00000000,
 0b01111000, 0b00000000,
 0b00110000, 0b00000000
+.bank KEY
 ;BANK KEY — обработка движения ракетки
 ;BANK DRAW BALL — отрисовка мяча
 ;BANK WIN — экран победы
@@ -139,10 +140,11 @@ bat_left: ;аналогичная обработка перемещения ра
   dec c
 check_game_over_jmp:
   st c, bat_x ;сохраняем обновлённую координату ракетки
-  ldi c, 2 ;переходим к проверке окончания игры
+  ldi c, X_Y ;переходим к проверке окончания игры
   ldi d, check_game_over
   jmp set_bank
 
+DRAW_BALL equ KEY
 ;BANK DRAW BALL
 draw_ball: ;отрисовка мяча
   ldi c, display_b
@@ -157,6 +159,7 @@ draw_ball: ;отрисовка мяча
   st d, c
   jmp key_read ;переходим к обработке движения ракетки
 
+WIN equ KEY
 ;BANK WIN
 win: ;победа
   ldi a, 0b00010000 ;включаем монохромный дисплей
@@ -189,6 +192,7 @@ win_image db ;изображение победы
 0b01010011, 0b10100101,
 0b00000000, 0b00000000,
 0b00000000, 0b00000000
+.bank X_Y
 ;Банк 2: BANK X AND Y — обработка столкновений мяча с боковыми границами
 check_game_over: ;проверка условия окончания игры
   ld b, y ;читаем координату Y мяча
@@ -273,18 +277,18 @@ collision_block_y:
   ldi d, collision_y_jmp
   jmp add_score
 collision_y_jmp: ;продолжение обработки столкновения в банке 3
-  ldi c, 3
+  ldi c, COLLISION_Y
   ldi d, collision_y
   jmp set_bank
 test_xy_jmp: ;если столкновения не было, переходим к проверке диагонального перемещения мяча
-  ldi c, 3
+  ldi c, XY
   ldi d, test_xy
   jmp set_bank
 game_over_jmp: ;переход к экрану поражения
-  ldi c, 5
+  ldi c, GAME_OVER
   ldi d, game_over
   jmp set_bank
-void3 db 0, 0, 0, 0, 0, 0, 0
+.bank COLLISION_Y
 ;Банк 3: BANK COLLISION Y — обработка столкновений по оси Y
 ;BANK XY — проверка столкновений при диагональном перемещении мяча
 
@@ -343,7 +347,7 @@ update_timer: ;обновляем таймеры, чтобы после стол
   dec d
   st c, timer_x
   st d, timer_y
-
+XY equ COLLISION_Y
 ;BANK XY
 test_xy:
   ld c, collision ;если произошло столкновение с одной из границ мяча,
@@ -374,14 +378,14 @@ check_red_xy: ;проверка столкновения с красным бл�
   xor d, a
   st d, c
 collision_block_xy_jmp: ;продолжение обработки столкновения в банке 4
-  ldi c, 4
+  ldi c, COLLISION_XY
   ldi d, collision_block_xy
   jmp set_bank
 move_jmp: ;переход к перемещению мяча
-  ldi c, 4
+  ldi c, MOVE
   ldi d, move
   jmp set_bank
-void4 db 0, 0, 0, 0, 0, 0, 0, 0
+.bank TITLE
 ;BANK 4: BANK TITLE - вывод названия игры в терминал
 ;BANK COLLISION XY — обработка диагонального столкновения мяча
 ;BANK MOVE — перемещение мяча
@@ -397,10 +401,11 @@ title_loop:
   st a, d
   dec c
   js b
-ldi c, 5 ;переходим к очистке дисплея
+ldi c, INIT ;переходим к очистке дисплея
 ldi d, clear_display
 jmp set_bank
 
+COLLISION_XY equ TITLE
 ;BANK COLLISION XY
 collision_block_xy:
   ldi d, 31 ;аналогично обработке столкновения по оси Y
@@ -423,6 +428,7 @@ collision_xy:
   st d, speed_y
   jmp key_read_jmp ;переходим к обработке движения ракетки
 
+MOVE equ TITLE
 ;BANK MOVE
 move:
   ld a, x ;читаем текущие координаты мяча
@@ -477,7 +483,7 @@ draw_ball_jmp: ;переходим к отрисовке мяча
   clr c
   ldi d, draw_ball
   jmp set_bank
-void5 db 0, 0
+.bank INIT
 ;BANK 5: BANK START - содержит натсройку игрового поля
 ;BANK GAME OVER — экран поражения
 
@@ -534,6 +540,7 @@ blocks db ;шаблон расположения блоков
 0b00000000, 0b00000000
 blocks_size equ $ - blocks
 
+GAME_OVER equ INIT
 ;BANK GAME OVER
 game_over: ;экран поражения
   ldi a, 0b00010000 ;включаем монохромный дисплей
@@ -566,6 +573,7 @@ game_over_image db ;изображение экрана поражения
 0b01100010, 0b00110100,
 0b00000000, 0b00000000,
 0b00000000, 0b00000000
+
 
 
 
