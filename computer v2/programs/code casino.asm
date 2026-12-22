@@ -99,6 +99,7 @@ display_b db
 0b00010100, 0b00010110,
 0b01000000, 0b10000010
 
+.bank BID
 text_ask db "\n:акватС" ;текст наоборот
 text_size equ $ - text_ask
 clr_c_d: ;подготовка регистров
@@ -170,7 +171,7 @@ save_bid:
   st b, balance256
   st c, bid ;сохраняем ставку
   st d, bid256
-  ldi c, 2 ;переходим к сохранению баланса
+  ldi c, SPIN ;переходим к сохранению баланса
   ldi d, clear_digit
   jmp set_bank
 
@@ -193,8 +194,7 @@ end_repeat_loop:
   ld c, bid ;читаем ставку
   ld d, bid256
   jmp end_ask ;переходим к её обработке
-void1 db 0
-
+.bank SPIN
 clear_digit:
   clr a ;стираем неиспользовавшиеся цифры ставки
   ldi b, clear_digit_loop ;адрес цикла
@@ -259,7 +259,7 @@ check_spin:
   ld a, save ;если пользователь дал реакцию, сравниваем символы между собой
   test a
   jz spin
-ldi c, 3 ;переходим к сравнению символов
+ldi c, CALC ;переходим к сравнению символов
 ldi d, cmp_symbols
 jmp set_bank
 
@@ -288,8 +288,7 @@ symbols: ;символы
   0b11101111,
   0b01110110,
   0b00011101
-void3 db 0, 0, 0, 0, 0, 0, 0, 0, 0,
-0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+.bank CALC
 
 cmp_symbols: ;сравнение символов
   ld a, s1
@@ -379,11 +378,11 @@ lose:
   ldi b, ask_jmp ;адрес перехода после вывода текста
 
 text_start_jmp: ;прыжок к выводу текста
-  ldi c, 4
+  ldi c, TEXT
   ldi d, text_start
   jmp set_bank
-void4 db 0, 0, 0, 0, 0, 0, 0, 0
 
+.bank TEXT
 text_start: ;выводим текст с новой строки
   ldi d, terminal
   ldi c, "\n"
@@ -409,6 +408,7 @@ text_Lose db "Коллектор:\n", "\"ОТКРЫВАЙ!\"\n", "*звуки б
 text_lose db "Промах!\n", 0 ;текст промаха
 text_win db "Попадание!\n", 0 ;текст попадания
 text_Win db "Поздравляю! ", "Ты заработал", "на казике!!!", 0 ;текст победы
+
 
 
 
