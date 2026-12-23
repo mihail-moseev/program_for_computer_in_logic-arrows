@@ -176,7 +176,6 @@ table_sin db 0b00000000, 0b00000100, 0b00001000, 0b00001101, 0b00010001,
 0b01111101, 0b01111110, 0b01111110, 0b01111111, 0b01111111,
 0b10000000
 .bank MOVE
-SETTINGS equ MOVE
 ;BANK 2: BANK MOVE - содержит движение координаты
 ;BANK SETTINGS_PLAYER - содержит настройки для игрока
 ;BANK MOVE
@@ -238,6 +237,7 @@ move_end:
   ldi c, MAP ;переходим на проверку столкновения со стенами
   ldi d, check_wall
   jmp set_bank
+SETTINGS equ MOVE
 ;BANK SETTINGS_PLAYER
 set_settings_player:
   ldi a, PLAYER ;банк всех переходов
